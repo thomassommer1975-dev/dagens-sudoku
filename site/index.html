@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="da"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dagens Sudoku – skitse</title>
+<meta name="claude:search" content="En sudoku i avisstil med et stort gitter, hvor man trykker et tal ind som »måske« og trykker igen, når man er sikker, og kan viske ud. Man kan også skrive med pen. Før hver ny sudoku vælger man sværhedsgrad med tre store knapper. Rolig papirfarve, sort tryk og blå kuglepen, uden reklamer eller animationer. Valgt felt fremhæver række, boks og ens tal, og en hjælpeknap viser ét felt ad gangen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f6f2e9;--ink:#1b1a18;--rule:#8f897d;--pen:#1f3f9e;--hi:#eadfc4;--font:'Libre Baskerville',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--font);overflow-x:clip;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,#grid{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{max-width:720px;margin:0 auto;padding:10px 16px 6px;text-align:center;border-bottom:3px double var(--ink)}
+header h1{margin:0;font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;font-size:16px;color:#4a463f}
+</style>
+<header id="mast"><h1>Dagens Sudoku</h1><p id="dato"></p></header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
+#valg h2{font-size:clamp(25px,5.5vw,34px);line-height:1.2;text-align:center;margin:22px 0}
+.lvl{display:grid;gap:16px;max-width:560px;margin:0 auto}
+.lvl button{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;font-size:30px;background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:90px}
+.lvl button.std{background:var(--ink);color:var(--paper)}
+.dots{letter-spacing:4px;font-size:24px}
+</style>
+<main>
+<section id="valg" hidden>
+  <h2>Hvor svær skal den være i dag?</h2>
+  <div class="lvl">
+    <button data-l="0" class="std"><span>Let</span><span class="dots">●○○</span></button>
+    <button data-l="1"><span>Mellem</span><span class="dots">●●○</span></button>
+    <button data-l="2"><span>Svær</span><span class="dots">●●●</span></button>
+  </div>
+</section>
+
+<style>
+.board{position:relative;width:min(100%,calc(100svh - 260px),640px);min-width:min(100%,300px);aspect-ratio:1;margin:10px auto 0;border:4px solid var(--ink);background:#fffdf8}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);width:100%;height:100%}
+.c{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:grid;place-items:center;font-size:clamp(20px,6vw,42px);line-height:1;position:relative}
+.c.r{border-right:3px solid var(--ink)}.c.b{border-bottom:3px solid var(--ink)}.c.e{border-right:0}.c.l{border-bottom:0}
+.c.giv{font-weight:700}
+.c.du{color:var(--pen)}
+.c.fac{color:#c3bba9}
+.c.zone{background:#f2ebd9}.c.same{background:#e8dab3}.c.sel{background:#d9c387}
+.nt{position:absolute;inset:3px;display:grid;color:#c0261d;text-align:center;align-items:center;justify-items:center;font-weight:400}
+.nt.k1{font-size:clamp(18px,5.4vw,36px)}.nt.k2{grid-template-columns:1fr 1fr;font-size:clamp(16px,4.4vw,31px)}
+.nt.k4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;font-size:clamp(13px,3.4vw,24px)}.nt.k9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:clamp(9px,2.1vw,15px)}
+#ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.pen-off #ink{pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto;max-width:640px}
+.tools button{flex:1 1 0;padding:0 6px;min-height:54px;font-size:clamp(18px,4.6vw,21px);background:#fff;border:2px solid var(--ink);border-radius:12px}
+.tools button.on,.pad button.on{background:var(--ink);color:var(--paper)}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-width:640px;margin:10px auto 0}
+.pad button{min-height:60px;padding:0;font-size:clamp(24px,6vw,32px);background:#fff;border:2px solid var(--ink);border-radius:12px}
+.pad button.maybe{background:var(--hi);border-style:dashed}
+.pad button.used{opacity:.25}
+#help{text-align:center;font-size:17px;line-height:1.35;margin:8px auto 0;min-height:1.35em;max-width:560px;color:#3d3a34}
+.small{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.small button{background:none;border:1px solid var(--rule);border-radius:10px;padding:8px 16px;font-size:16px;min-height:46px}
+#done{text-align:center;font-size:24px;margin:14px 0 0}
+</style>
+<section id="spil" hidden>
+  <div class="tools" id="penTools">
+    <button id="tPen" class="on">Pen</button>
+    <button id="tErase">Viskelæder</button>
+    <button id="tClear">Visk ud</button>
+    <button id="tUndo">Fortryd</button>
+    <button id="tHint">Hjælp</button>
+  </div>
+  <div class="board" id="board"><div id="grid"></div><canvas id="ink"></canvas></div>
+  <p id="done" hidden>Flot! Sudokuen er løst.</p>
+  <p id="help"></p>
+  <div class="pad" id="pad" hidden></div>
+  <div class="small">
+    <button id="bFac">Vis facit</button>
+    <button id="bNew">Ny sudoku</button>
+  </div>
+</section>
+</main>
+
+<style>
+#opt{position:fixed;inset:0;background:rgba(27,26,24,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.panel{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:20px;width:min(100%,520px);max-height:92svh;overflow:auto}
+.panel h2{margin:0 0 4px;font-size:26px}
+.panel p{margin:0 0 12px;font-size:14px;color:#5a554b}
+.grp{margin:14px 0 0}.grp b{display:block;font-size:16px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 14px;min-height:46px;font-size:16px}
+.chips button.on{background:var(--ink);color:var(--paper)}
+#oClose{margin-top:18px;width:100%;min-height:52px;font-size:19px;background:var(--ink);color:var(--paper);border:0;border-radius:10px}
+</style>
+<div id="opt" hidden><div class="panel">
+  <h2>Indstillinger</h2>
+  <p>Kun til dig. Ændringer gemmes med det samme.</p>
+  <div class="grp"><b>Skrivemåde</b><div class="chips" data-k="mode"><button data-v="pen">Skriv med pen</button><button data-v="tal">Tryk på tal</button></div></div>
+  <div class="grp"><b>Skrift</b><div class="chips" data-k="font"><button data-v="0" style="font-family:'Libre Baskerville',serif">Avis 1</button><button data-v="1" style="font-family:'Source Serif 4',serif">Avis 2</button><button data-v="2" style="font-family:'Atkinson Hyperlegible',sans-serif">Ekstra tydelig</button></div></div>
+  <div class="grp"><b>Penfarve</b><div class="chips" data-k="color"><button data-v="0">Blå kuglepen</button><button data-v="1">Blyant</button><button data-v="2">Sort</button></div></div>
+  <div class="grp"><b>Pennens tykkelse</b><div class="chips" data-k="width"><button data-v="0">Tynd</button><button data-v="1">Mellem</button><button data-v="2">Tyk</button></div></div>
+  <button id="oClose">Luk</button>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='dagens-sudoku-v1';
+const FONTS=["'Libre Baskerville',Georgia,serif","'Source Serif 4',Georgia,serif","'Atkinson Hyperlegible',Arial,sans-serif"];
+const COLORS=['#1f3f9e','#56534d','#1b1a18'], WID=[0.006,0.009,0.013];
+const CLUES=[40,32,27];
+let erasing=false;
+let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:2,mode:'tal',tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
+
+/* ---------- sudoku-motor ---------- */
+const pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
+function cands(g,i){const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;let m=0;for(let k=0;k<9;k++){m|=1<<g[r*9+k];m|=1<<g[k*9+c];m|=1<<g[(br+(k/3|0))*9+bc+k%3]}return ~m&0x3FE}
+function pick(g){let best=-1,bm=0,bn=10;for(let i=0;i<81;i++)if(!g[i]){const m=cands(g,i),n=pop(m);if(n<bn){bn=n;best=i;bm=m;if(n<2)break}}return[best,bm]}
+function count(g,lim){const[b,m]=pick(g);if(b<0)return 1;let t=0;for(let v=1;v<=9&&t<lim;v++)if(m>>v&1){g[b]=v;t+=count(g,lim-t)}g[b]=0;return t}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function fill(g){const[b,m]=pick(g);if(b<0)return true;for(const v of shuffle([1,2,3,4,5,6,7,8,9]))if(m>>v&1){g[b]=v;if(fill(g))return true}g[b]=0;return false}
+function make(lvl){const sol=Array(81).fill(0);fill(sol);const g=sol.slice();let n=81;for(const i of shuffle([...Array(81).keys()])){if(n<=CLUES[lvl])break;const v=g[i];g[i]=0;if(count(g.slice(),2)!==1)g[i]=v;else n--}return{giv:g,sol}}
+
+/* ---------- gem ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>S);
+
+/* ---------- visning ---------- */
+const grid=$('#grid'),cv=$('#ink'),ctx=cv.getContext('2d');
+function cls(i){const r=i/9|0,c=i%9;return'c'+(c%3==2&&c<8?' r':'')+(r%3==2&&r<8?' b':'')+(c==8?' e':'')+(r==8?' l':'')}
+function draw(){
+  grid.innerHTML=S.giv.map((v,i)=>{let k=cls(i),t='';
+    if(v){k+=' giv';t=v}
+    else if(S.entr[i]){k+=' du';t=S.entr[i]}
+    else if(S.notes[i]){const ns=[1,2,3,4,5,6,7,8,9].filter(n=>S.notes[i]>>n&1),q=ns.length;
+      t=q>4?'<div class="nt k9">'+[1,2,3,4,5,6,7,8,9].map(n=>'<span>'+(S.notes[i]>>n&1?n:'')+'</span>').join('')+'</div>'
+        :'<div class="nt '+(q<2?'k1':q<3?'k2':'k4')+'">'+ns.map(n=>'<span>'+n+'</span>').join('')+'</div>'}
+    else if(S.fac){k+=' fac';t=S.sol[i]}
+    if(S.mode==='tal'&&S.sel>=0){const a=S.sel,ar=a/9|0,ac=a%9,r=i/9|0,c=i%9,sv=S.giv[a]||S.entr[a],cv=v||S.entr[i];
+      if(i===a)k+=' sel';else if(sv&&cv===sv)k+=' same';else if(r===ar||c===ac||((r/3|0)===(ar/3|0)&&(c/3|0)===(ac/3|0)))k+=' zone'}
+    return'<div class="'+k+'" data-i="'+i+'">'+t+'</div>'}).join('');
+  if(erasing&&!(S.sel>=0&&S.notes[S.sel]))setErase(false);
+  const won=S.mode==='tal'&&S.giv.every((v,i)=>(v||S.entr[i])===S.sol[i]);
+  $('#done').hidden=!won;
+  $('#help').textContent=S.mode!=='tal'||won?'':erasing?'Tryk på de tal, du vil viske ud.':S.sel<0?'Tryk på et tomt felt.':S.giv[S.sel]?'Tryk på et tomt felt for at skrive.':S.entr[S.sel]?'Tryk »Visk ud« for at slette tallet.':'Tryk på et tal for »måske«. Tryk på samme tal igen, når du er sikker.';
+  renderPad();
+}
+function stroke(s){const W=cv.width,p=s.p;ctx.save();ctx.globalCompositeOperation=s.e?'destination-out':'source-over';ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[0]*W,p[1]*W);if(p.length===2)ctx.lineTo(p[0]*W+.5,p[1]*W);for(let k=2;k<p.length;k+=2)ctx.lineTo(p[k]*W,p[k+1]*W);ctx.stroke();ctx.restore()}
+function paint(){ctx.clearRect(0,0,cv.width,cv.height);S.ink.forEach(stroke)}
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*d);paint()}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+function applyOpts(){
+  document.documentElement.style.setProperty('--font',FONTS[S.font]);
+  document.body.classList.toggle('pen-off',S.mode!=='pen');
+  $('#pad').hidden=S.mode!=='tal';
+  $('#tPen').hidden=$('#tErase').hidden=S.mode!=='pen';
+  $('#tClear').hidden=$('#tHint').hidden=S.mode!=='tal';
+  $('#tPen').classList.toggle('on',S.tool==='pen');
+  $('#tErase').classList.toggle('on',S.tool==='erase');
+  document.querySelectorAll('.chips').forEach(ch=>ch.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[ch.dataset.k])===b.dataset.v)));
+  $('#bFac').textContent=S.fac?'Skjul facit':'Vis facit';
+  renderPad();
+}
+function showChoice(){$('#valg').hidden=false;$('#spil').hidden=true}
+function showGame(){$('#valg').hidden=true;$('#spil').hidden=false;applyOpts();draw();size()}
+
+/* ---------- valg af sværhedsgrad ---------- */
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>{
+  const{giv,sol}=make(+b.dataset.l);
+  Object.assign(S,{giv,sol,entr:Array(81).fill(0),notes:Array(81).fill(0),ink:[],undo:[],fac:false,sel:-1});
+  save();showGame();
+}));
+
+/* ---------- pen ---------- */
+let cur=null;
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width]};
+cv.addEventListener('pointerdown',e=>{if(S.mode!=='pen')return;e.preventDefault();cv.setPointerCapture(e.pointerId);const er=S.tool==='erase';cur={e:er?1:0,c:COLORS[S.color],w:er?0.045:WID[S.width],p:pt(e)};S.ink.push(cur);stroke(cur)});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of evs)cur.p.push(...pt(x));stroke(cur)});
+const end=()=>{if(!cur)return;cur.p=cur.p.map(v=>Math.round(v*1e4)/1e4);S.undo.push({t:'ink'});cur=null;save()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+$('#tPen').addEventListener('click',()=>{S.tool='pen';applyOpts();save()});
+$('#tErase').addEventListener('click',()=>{S.tool='erase';applyOpts();save()});
+function setErase(on){erasing=on;$('#tClear').classList.toggle('on',on)}
+function wipe(i,n){S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});if(S.entr[i]===n)S.entr[i]=0;else S.notes[i]&=~(1<<n)}
+$('#tClear').addEventListener('click',()=>{
+  if(erasing){setErase(false);draw();return}
+  const i=S.sel;if(i<0||S.giv[i]||!(S.entr[i]||S.notes[i]))return;
+  if(S.entr[i]){wipe(i,S.entr[i]);draw();save();return}          /* et sikkert tal slettes med det samme */
+  if(pop(S.notes[i])===1){wipe(i,Math.log2(S.notes[i]));draw();save();return}  /* kun ét måske-tal */
+  setErase(true);draw();                                          /* flere: hun vælger selv hvilke */
+});
+$('#tHint').addEventListener('click',()=>{
+  const i=S.sel;
+  if(i<0||S.giv[i]){$('#help').textContent='Tryk først på det tomme felt, du vil have hjælp til.';return}
+  if(S.entr[i]===S.sol[i])return;
+  place(i,S.sol[i]);draw();save();
+});
+$('#tUndo').addEventListener('click',()=>{
+  const u=S.undo.pop();if(!u)return;
+  if(u.t==='ink'){S.ink.pop();paint()}
+  else{S.entr[u.i]=u.e;S.notes[u.i]=u.n;(u.p||[]).forEach(([j,m])=>S.notes[j]=m);draw()}
+  save();
+});
+
+/* ---------- taltaster (plan B) ---------- */
+function renderPad(){
+  const i=S.sel,ok=i>=0&&S.giv&&!S.giv[i],cnt=Array(10).fill(0);
+  if(S.giv)S.giv.forEach((v,j)=>cnt[v||S.entr[j]]++);
+  $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>{let k=cnt[n]>=9?'used ':'';
+    if(ok&&S.entr[i]===n)k+='on';else if(ok&&!S.entr[i]&&S.notes[i]>>n&1)k+='maybe';
+    return'<button data-n="'+n+'" class="'+k+'">'+n+'</button>'}).join('');
+}
+grid.addEventListener('click',e=>{if(S.mode!=='tal')return;const c=e.target.closest('.c');if(!c)return;S.sel=+c.dataset.i;setErase(false);draw();save()});
+const peers=i=>{const r=i/9|0,c=i%9,out=[];for(let j=0;j<81;j++){const a=j/9|0,b=j%9;if(j!==i&&(a===r||b===c||((a/3|0)===(r/3|0)&&(b/3|0)===(c/3|0))))out.push(j)}return out};
+function place(i,n){  /* sæt et sikkert tal og ryd samme tal af måske-tallene omkring det */
+  const u={t:'cell',i,e:S.entr[i],n:S.notes[i],p:[]};
+  for(const j of peers(i))if(S.notes[j]>>n&1){u.p.push([j,S.notes[j]]);S.notes[j]&=~(1<<n)}
+  S.entr[i]=n;S.undo.push(u);
+}
+$('#pad').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=S.sel;if(i<0||S.giv[i])return;const n=+b.dataset.n;
+  if(erasing){if(S.notes[i]>>n&1){wipe(i,n);if(!S.notes[i])setErase(false);draw();save()}return}
+  if(S.entr[i])return;
+  if(S.notes[i]>>n&1)place(i,n);   /* andet tryk: nu er hun sikker */
+  else{S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});S.notes[i]|=1<<n}  /* første tryk: måske */
+  draw();save();
+});
+
+/* ---------- facit og ny sudoku ---------- */
+$('#bFac').addEventListener('click',()=>{S.fac=!S.fac;applyOpts();draw();save()});
+let armed=null;
+$('#bNew').addEventListener('click',()=>{
+  const b=$('#bNew');
+  if(armed){clearTimeout(armed);armed=null;b.textContent='Ny sudoku';showChoice();return}
+  b.textContent='Tryk igen for ny sudoku';
+  armed=setTimeout(()=>{armed=null;b.textContent='Ny sudoku'},4000);
+});
+
+/* ---------- skjulte indstillinger ---------- */
+let hold=null;
+const mast=$('#mast');
+mast.addEventListener('pointerdown',()=>{hold=setTimeout(()=>{$('#opt').hidden=false},1800)});
+['pointerup','pointerleave','pointercancel'].forEach(x=>mast.addEventListener(x,()=>clearTimeout(hold)));
+mast.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelectorAll('.chips').forEach(ch=>ch.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=ch.dataset.k;
+  S[k]=k==='mode'?b.dataset.v:+b.dataset.v;S.sel=-1;
+  applyOpts();if(S.giv){draw();size()}save();
+}));
+$('#oClose').addEventListener('click',()=>{$('#opt').hidden=true});
+
+/* ---------- start ---------- */
+$('#dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function start(d){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const src=d&&d.giv?d:saved;if(src)Object.assign(S,src);
+  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}
+  applyOpts();
+  if(S.giv)showGame();else showChoice();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body></html>
