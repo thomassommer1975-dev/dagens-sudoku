@@ -101,6 +101,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
   <h2>Indstillinger</h2>
   <p>Kun til dig. Ændringer gemmes med det samme.</p>
   <div class="grp"><b>Skrivemåde</b><div class="chips" data-k="mode"><button data-v="pen">Skriv med pen</button><button data-v="tal">Tryk på tal</button></div></div>
+  <div class="grp"><b>Måske-tal</b><div class="chips" data-k="maybe"><button data-v="0">Fra: ét tryk er fast</button><button data-v="1">Til: første tryk er »måske«</button></div></div>
   <div class="grp"><b>Skrift</b><div class="chips" data-k="font"><button data-v="0" style="font-family:'Libre Baskerville',serif">Avis 1</button><button data-v="1" style="font-family:'Source Serif 4',serif">Avis 2</button><button data-v="2" style="font-family:'Atkinson Hyperlegible',sans-serif">Ekstra tydelig</button></div></div>
   <div class="grp"><b>Penfarve</b><div class="chips" data-k="color"><button data-v="0">Blå kuglepen</button><button data-v="1">Blyant</button><button data-v="2">Sort</button></div></div>
   <div class="grp"><b>Pennens tykkelse</b><div class="chips" data-k="width"><button data-v="0">Tynd</button><button data-v="1">Mellem</button><button data-v="2">Tyk</button></div></div>
@@ -115,7 +116,7 @@ const FONTS=["'Libre Baskerville',Georgia,serif","'Source Serif 4',Georgia,serif
 const COLORS=['#1f3f9e','#56534d','#1b1a18'], WID=[0.006,0.009,0.013];
 const CLUES=[40,32,27];
 let erasing=false;
-let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:2,mode:'tal',tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
+let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:2,mode:'tal',maybe:0,tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
 
 /* ---------- sudoku-motor ---------- */
 const pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
@@ -147,7 +148,7 @@ function draw(){
   if(erasing&&!(S.sel>=0&&S.notes[S.sel]))setErase(false);
   const won=S.mode==='tal'&&S.giv.every((v,i)=>(v||S.entr[i])===S.sol[i]);
   $('#done').hidden=!won;
-  $('#help').textContent=S.mode!=='tal'||won?'':erasing?'Tryk på de tal, du vil viske ud.':S.sel<0?'Tryk på et tomt felt.':S.giv[S.sel]?'Tryk på et tomt felt for at skrive.':S.entr[S.sel]?'Tryk »Visk ud« for at slette tallet.':'Tryk på et tal for »måske«. Tryk på samme tal igen, når du er sikker.';
+  $('#help').textContent=S.mode!=='tal'||won?'':erasing?'Tryk på de tal, du vil viske ud.':S.sel<0?'Tryk på et tomt felt.':S.giv[S.sel]?'Tryk på et tomt felt for at skrive.':!S.maybe?(S.entr[S.sel]?'Tryk på et andet tal for at rette, eller »Visk ud«.':'Tryk på et tal for at skrive det.'):S.entr[S.sel]?'Tryk »Visk ud« for at slette tallet.':'Tryk på et tal for »måske«. Tryk på samme tal igen, når du er sikker.';
   renderPad();
 }
 function stroke(s){const W=cv.width,p=s.p;ctx.save();ctx.globalCompositeOperation=s.e?'destination-out':'source-over';ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[0]*W,p[1]*W);if(p.length===2)ctx.lineTo(p[0]*W+.5,p[1]*W);for(let k=2;k<p.length;k+=2)ctx.lineTo(p[k]*W,p[k+1]*W);ctx.stroke();ctx.restore()}
@@ -228,6 +229,7 @@ $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const i=S.sel;if(i<0||S.giv[i])return;const n=+b.dataset.n;
   if(erasing){if(S.notes[i]>>n&1){wipe(i,n);if(!S.notes[i])setErase(false);draw();save()}return}
+  if(!S.maybe){if(S.entr[i]!==n)place(i,n);draw();save();return}  /* enkel: ét tryk er fast, et nyt tal retter */
   if(S.entr[i])return;
   if(S.notes[i]>>n&1)place(i,n);   /* andet tryk: nu er hun sikker */
   else{S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});S.notes[i]|=1<<n}  /* første tryk: måske */
@@ -262,7 +264,7 @@ $('#dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day
 function start(d){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   const src=d&&d.giv?d:saved;if(src)Object.assign(S,src);
-  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}
+  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}if(S.maybe==null)S.maybe=0;
   applyOpts();
   if(S.giv)showGame();else showChoice();
 }
