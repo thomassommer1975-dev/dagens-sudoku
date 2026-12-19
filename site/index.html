@@ -70,6 +70,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
 #done{text-align:center;font-size:24px;margin:14px 0 0}
 #full{text-align:center;font-size:18px;margin:12px auto 0;max-width:560px}
 .c.wrong{background:#f6d3cc}
+.fx{position:absolute;top:2px;right:4px;font-size:50%;font-weight:700;color:#7a7468}
 .deco{display:none}
 .deco h3{font-size:22px;margin:0 0 8px;line-height:1.2;border-bottom:1px solid var(--ink);padding-bottom:6px}
 .deco p{margin:0 0 10px;font-size:16px}
@@ -181,7 +182,8 @@ function cls(i){const r=i/9|0,c=i%9;return'c'+(c%3==2&&c<8?' r':'')+(r%3==2&&r<8
 function draw(){
   grid.innerHTML=S.giv.map((v,i)=>{let k=cls(i),t='';
     if(v){k+=' giv';t=v}
-    else if(S.entr[i]){k+=' du';t=S.entr[i];if((S.chk&&S.entr[i]!==S.sol[i])||(S.dup&&peers(i).some(j=>(S.giv[j]||S.entr[j])===S.entr[i])))k+=' wrong'}
+    else if(S.entr[i]){k+=' du';t=S.entr[i];if(S.fac&&S.entr[i]!==S.sol[i]){k+=' wrong';t+='<span class="fx">'+S.sol[i]+'</span>'}else if((S.chk&&S.entr[i]!==S.sol[i])||(S.dup&&peers(i).some(j=>(S.giv[j]||S.entr[j])===S.entr[i])))k+=' wrong'}
+    else if(S.fac){k+=' fac';t=S.sol[i]}
     else if(S.notes[i]){const ns=[1,2,3,4,5,6,7,8,9].filter(n=>S.notes[i]>>n&1),q=ns.length;
       t=q>4?'<div class="nt k9">'+[1,2,3,4,5,6,7,8,9].map(n=>'<span>'+(S.notes[i]>>n&1?n:'')+'</span>').join('')+'</div>'
         :'<div class="nt '+(q<2?'k1':q<3?'k2':'k4')+'">'+ns.map(n=>'<span>'+n+'</span>').join('')+'</div>'}
