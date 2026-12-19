@@ -4,6 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dagens Sudoku – skitse</title>
 <meta name="claude:search" content="En sudoku i avisstil med et stort gitter, hvor man trykker et tal ind som »måske« og trykker igen, når man er sikker, og kan viske ud. Man kan også skrive med pen. Før hver ny sudoku vælger man sværhedsgrad med tre store knapper. Rolig papirfarve, sort tryk og blå kuglepen, uden reklamer eller animationer. Valgt felt fremhæver række, boks og ens tal, en hjælpeknap viser ét felt ad gangen, og »Tjek mine tal« markerer forkerte tal. På store skærme står regler og juletræ i en avisspalte ved siden af.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c0261d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -144,7 +151,7 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
   <h2>Indstillinger</h2>
   <p>Kun til dig. Ændringer gemmes med det samme.</p>
   <div class="grp"><b>Skrivemåde</b><div class="chips" data-k="mode"><button data-v="pen">Skriv med pen</button><button data-v="tal">Tryk på tal</button></div></div>
-  <div class="grp"><b>Måske-tal</b><div class="chips" data-k="maybe"><button data-v="0">Fra: ét tryk er fast</button><button data-v="1">Til: første tryk er »måske«</button></div></div>
+  <div class="grp"><b>Måske-tal</b><div class="chips" data-k="maybe"><button data-v="1">Til: første tryk er »måske«</button><button data-v="0">Fra: ét tryk er fast</button></div></div>
   <div class="grp"><b>Pynt</b><div class="chips" data-k="pynt"><button data-v="1">Jul</button><button data-v="0">Ingen</button></div></div>
   <div class="grp"><b>Fejlhjælp</b><div class="chips" data-k="err"><button data-v="0">Ingen</button><button data-v="1">Dobbelte tal</button><button data-v="2">Superhjælper</button></div>
     <p style="margin:6px 0 0">Dobbelte tal: lyser op, når samme tal står to gange i en række, kolonne eller boks. Superhjælper: lyser op med det samme, når et tal ikke passer med facit.</p></div>
@@ -162,7 +169,7 @@ const FONTS=["'Libre Baskerville',Georgia,serif","'Source Serif 4',Georgia,serif
 const COLORS=['#1f3f9e','#56534d','#1b1a18'], WID=[0.006,0.009,0.013];
 const CLUES=[40,32,27];
 let erasing=false;
-let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:4,mode:'tal',maybe:0,pynt:1,err:1,chk:false,tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
+let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:5,mode:'tal',maybe:1,pynt:1,err:1,chk:false,tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
 
 /* ---------- sudoku-motor ---------- */
 const pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
@@ -319,7 +326,7 @@ $('#dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day
 function start(d){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   const src=d&&d.giv?d:saved;if(src)Object.assign(S,src);
-  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}if(S.maybe==null)S.maybe=0;if(S.pynt==null)S.pynt=1;if(!(S.v>=3)){S.v=3;S.dup=1}if(!(S.v>=4)){S.v=4;S.err=S.dup?1:0;delete S.dup}
+  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}if(S.maybe==null)S.maybe=0;if(S.pynt==null)S.pynt=1;if(!(S.v>=3)){S.v=3;S.dup=1}if(!(S.v>=4)){S.v=4;S.err=S.dup?1:0;delete S.dup}if(!(S.v>=5)){S.v=5;S.maybe=1}
   applyOpts();
   if(S.giv)showGame();else showChoice();
 }
