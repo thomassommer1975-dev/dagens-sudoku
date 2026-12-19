@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dagens Sudoku – skitse</title>
-<meta name="claude:search" content="En sudoku i avisstil med et stort gitter, hvor man trykker et tal ind som »måske« og trykker igen, når man er sikker, og kan viske ud. Man kan også skrive med pen. Før hver ny sudoku vælger man sværhedsgrad med tre store knapper. Rolig papirfarve, sort tryk og blå kuglepen, uden reklamer eller animationer. Valgt felt fremhæver række, boks og ens tal, og en hjælpeknap viser ét felt ad gangen.">
+<meta name="claude:search" content="En sudoku i avisstil med et stort gitter, hvor man trykker et tal ind som »måske« og trykker igen, når man er sikker, og kan viske ud. Man kan også skrive med pen. Før hver ny sudoku vælger man sværhedsgrad med tre store knapper. Rolig papirfarve, sort tryk og blå kuglepen, uden reklamer eller animationer. Valgt felt fremhæver række, boks og ens tal, en hjælpeknap viser ét felt ad gangen, og »Tjek mine tal« markerer forkerte tal. På store skærme står regler og juletræ i en avisspalte ved siden af.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -18,10 +18,12 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
 
 <style>
 header{max-width:720px;margin:0 auto;padding:10px 16px 6px;text-align:center;border-bottom:3px double var(--ink)}
+.mt{display:flex;align-items:center;justify-content:center;gap:12px}.holly{width:44px;height:30px;display:none}.jul .holly{display:block}.holly.r{transform:scaleX(-1)}
+.side{display:none;font-size:14px;color:#4a463f;min-width:110px}
 header h1{margin:0;font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:700}
 header p{margin:6px 0 0;font-size:16px;color:#4a463f}
 </style>
-<header id="mast"><h1>Dagens Sudoku</h1><p id="dato"></p></header>
+<header id="mast"><div class="mt"><span class="side" id="nr"></span><svg class="holly" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 22C22 10 10 14 4 8c4 8-2 12 4 16 4-2 8 2 12-1 2 3 6 2 10-1z" fill="#2f5d3a"/><path d="M30 22c8-12 20-8 26-14-4 8 2 12-4 16-4-2-8 2-12-1-2 3-6 2-10-1z" fill="#3a6e45"/><circle cx="26" cy="24" r="4.5" fill="#b3261e"/><circle cx="34" cy="24" r="4.5" fill="#b3261e"/><circle cx="30" cy="30" r="4.5" fill="#c4352b"/></svg><h1>Dagens Sudoku</h1><svg class="holly r" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 22C22 10 10 14 4 8c4 8-2 12 4 16 4-2 8 2 12-1 2 3 6 2 10-1z" fill="#2f5d3a"/><path d="M30 22c8-12 20-8 26-14-4 8 2 12-4 16-4-2-8 2-12-1-2 3-6 2-10-1z" fill="#3a6e45"/><circle cx="26" cy="24" r="4.5" fill="#b3261e"/><circle cx="34" cy="24" r="4.5" fill="#b3261e"/><circle cx="30" cy="30" r="4.5" fill="#c4352b"/></svg><span class="side">Pris: 0 kr.</span></div><p id="dato"></p></header>
 
 <style>
 main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
@@ -66,8 +68,46 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
 .small{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .small button{background:none;border:1px solid var(--rule);border-radius:10px;padding:8px 16px;font-size:16px;min-height:46px}
 #done{text-align:center;font-size:24px;margin:14px 0 0}
+#full{text-align:center;font-size:18px;margin:12px auto 0;max-width:560px}
+.c.wrong{background:#f6d3cc}
+.deco{display:none}
+.deco h3{font-size:22px;margin:0 0 8px;line-height:1.2;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.deco p{margin:0 0 10px;font-size:16px}
+.rules{border-top:3px solid var(--ink);padding-top:8px}
+.xmas{display:none;text-align:center;margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+.xmas svg{width:100%;max-width:230px}.xmas p{font-size:26px;font-weight:700;color:#b3261e;margin:4px 0 0}
+.jul .xmas{display:block}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  header,main{max-width:1500px}
+  .side{display:block}
+  #spil{display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(290px,1fr);column-gap:32px;grid-template-areas:"deco board tools" "deco board help" "deco board pad" "deco board small" "deco board done" "deco board full" "deco board .";grid-template-rows:auto auto auto auto auto auto 1fr;align-items:start;margin-top:6px}
+  .deco{display:block;grid-area:deco}
+  .board{grid-area:board;width:min(calc(100svh - 150px),900px);margin:0}
+  .tools{grid-area:tools;max-width:340px;margin:0}
+  #help{grid-area:help;text-align:left;margin:14px 0 0;max-width:340px}
+  .pad{grid-area:pad;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:12px 0 0}
+  .pad button{min-height:78px;font-size:38px}
+  .small{grid-area:small;justify-content:flex-start;max-width:340px}
+  #done{grid-area:done;text-align:left}#full{grid-area:full;text-align:left;margin:12px 0 0;max-width:340px}
+}
 </style>
 <section id="spil" hidden>
+  <aside class="deco">
+    <div class="rules"><h3>Sådan løser du den</h3><p>Sæt tallene 1 til 9, så hvert tal står én gang i hver række, hver kolonne og hver af de ni kasser.</p><p>Et tal kan godt passe nu og vise sig forkert senere. Tryk »Tjek mine tal«, hvis du vil vide det.</p></div>
+    <div class="xmas"><svg viewBox="0 0 200 270" role="img" aria-label="Juletræ med stjerne og gaver">
+<g fill="#9fb3c8"><circle cx="20" cy="30" r="3"/><circle cx="178" cy="52" r="2.5"/><circle cx="34" cy="120" r="2"/><circle cx="170" cy="140" r="3"/><circle cx="14" cy="190" r="2.5"/><circle cx="186" cy="210" r="2"/></g>
+<rect x="88" y="210" width="24" height="26" fill="#6b4a2f"/>
+<path d="M100 40 40 130h28L30 190h36L22 222h156l-44-32h36l-38-60h28z" fill="#2f5d3a"/>
+<path d="M100 40 70 85h60zM100 85 58 150h84z" fill="#3a6e45" opacity=".55"/>
+<path d="M62 118q38 18 76 0M52 172q48 22 96 0M44 208q56 18 112 0" fill="none" stroke="#c9a227" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+<g fill="#b3261e"><circle cx="78" cy="112" r="6"/><circle cx="128" cy="140" r="6"/><circle cx="70" cy="182" r="6"/><circle cx="140" cy="200" r="6"/><circle cx="104" cy="160" r="6"/></g>
+<g fill="#c9a227"><circle cx="112" cy="98" r="5"/><circle cx="90" cy="140" r="5"/><circle cx="118" cy="190" r="5"/><circle cx="56" cy="210" r="5"/></g>
+<path d="M100 14l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#c9a227"/>
+<rect x="36" y="232" width="40" height="30" fill="#b3261e"/><rect x="53" y="232" width="6" height="30" fill="#c9a227"/>
+<rect x="124" y="238" width="44" height="24" fill="#2f5d3a"/><rect x="143" y="238" width="6" height="24" fill="#c9a227"/>
+<rect x="84" y="244" width="32" height="18" fill="#c9a227"/><rect x="97" y="244" width="6" height="18" fill="#b3261e"/>
+</svg><p>Glædelig jul</p></div>
+  </aside>
   <div class="tools" id="penTools">
     <button id="tPen" class="on">Pen</button>
     <button id="tErase">Viskelæder</button>
@@ -77,9 +117,11 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
   </div>
   <div class="board" id="board"><div id="grid"></div><canvas id="ink"></canvas></div>
   <p id="done" hidden>Flot! Sudokuen er løst.</p>
+  <p id="full" hidden>Alle felter er udfyldt, men et tal passer ikke. Tryk »Tjek mine tal« for at se hvilket.</p>
   <p id="help"></p>
   <div class="pad" id="pad" hidden></div>
   <div class="small">
+    <button id="bChk">Tjek mine tal</button>
     <button id="bFac">Vis facit</button>
     <button id="bNew">Ny sudoku</button>
   </div>
@@ -102,6 +144,8 @@ main{max-width:720px;margin:0 auto;padding:10px 12px 32px}
   <p>Kun til dig. Ændringer gemmes med det samme.</p>
   <div class="grp"><b>Skrivemåde</b><div class="chips" data-k="mode"><button data-v="pen">Skriv med pen</button><button data-v="tal">Tryk på tal</button></div></div>
   <div class="grp"><b>Måske-tal</b><div class="chips" data-k="maybe"><button data-v="0">Fra: ét tryk er fast</button><button data-v="1">Til: første tryk er »måske«</button></div></div>
+  <div class="grp"><b>Pynt</b><div class="chips" data-k="pynt"><button data-v="1">Jul</button><button data-v="0">Ingen</button></div></div>
+  <div class="grp"><b>Vis dobbelte tal med det samme</b><div class="chips" data-k="dup"><button data-v="0">Fra: hun finder dem selv</button><button data-v="1">Til: markeres med det samme</button></div></div>
   <div class="grp"><b>Skrift</b><div class="chips" data-k="font"><button data-v="0" style="font-family:'Libre Baskerville',serif">Avis 1</button><button data-v="1" style="font-family:'Source Serif 4',serif">Avis 2</button><button data-v="2" style="font-family:'Atkinson Hyperlegible',sans-serif">Ekstra tydelig</button></div></div>
   <div class="grp"><b>Penfarve</b><div class="chips" data-k="color"><button data-v="0">Blå kuglepen</button><button data-v="1">Blyant</button><button data-v="2">Sort</button></div></div>
   <div class="grp"><b>Pennens tykkelse</b><div class="chips" data-k="width"><button data-v="0">Tynd</button><button data-v="1">Mellem</button><button data-v="2">Tyk</button></div></div>
@@ -116,7 +160,7 @@ const FONTS=["'Libre Baskerville',Georgia,serif","'Source Serif 4',Georgia,serif
 const COLORS=['#1f3f9e','#56534d','#1b1a18'], WID=[0.006,0.009,0.013];
 const CLUES=[40,32,27];
 let erasing=false;
-let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:2,mode:'tal',maybe:0,tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
+let S={giv:null,sol:null,entr:[],notes:[],ink:[],undo:[],v:2,mode:'tal',maybe:0,pynt:1,dup:0,chk:false,tool:'pen',font:0,color:0,width:1,fac:false,sel:-1,noteMode:false};
 
 /* ---------- sudoku-motor ---------- */
 const pop=m=>{let n=0;while(m){m&=m-1;n++}return n};
@@ -137,7 +181,7 @@ function cls(i){const r=i/9|0,c=i%9;return'c'+(c%3==2&&c<8?' r':'')+(r%3==2&&r<8
 function draw(){
   grid.innerHTML=S.giv.map((v,i)=>{let k=cls(i),t='';
     if(v){k+=' giv';t=v}
-    else if(S.entr[i]){k+=' du';t=S.entr[i]}
+    else if(S.entr[i]){k+=' du';t=S.entr[i];if((S.chk&&S.entr[i]!==S.sol[i])||(S.dup&&peers(i).some(j=>(S.giv[j]||S.entr[j])===S.entr[i])))k+=' wrong'}
     else if(S.notes[i]){const ns=[1,2,3,4,5,6,7,8,9].filter(n=>S.notes[i]>>n&1),q=ns.length;
       t=q>4?'<div class="nt k9">'+[1,2,3,4,5,6,7,8,9].map(n=>'<span>'+(S.notes[i]>>n&1?n:'')+'</span>').join('')+'</div>'
         :'<div class="nt '+(q<2?'k1':q<3?'k2':'k4')+'">'+ns.map(n=>'<span>'+n+'</span>').join('')+'</div>'}
@@ -148,6 +192,8 @@ function draw(){
   if(erasing&&!(S.sel>=0&&S.notes[S.sel]))setErase(false);
   const won=S.mode==='tal'&&S.giv.every((v,i)=>(v||S.entr[i])===S.sol[i]);
   $('#done').hidden=!won;
+  $('#full').hidden=!(S.mode==='tal'&&!won&&!S.chk&&S.giv.every((v,i)=>v||S.entr[i]));
+  $('#bChk').textContent=S.chk?'Skjul tjek':'Tjek mine tal';
   $('#help').textContent=S.mode!=='tal'||won?'':erasing?'Tryk på de tal, du vil viske ud.':S.sel<0?'Tryk på et tomt felt.':S.giv[S.sel]?'Tryk på et tomt felt for at skrive.':!S.maybe?(S.entr[S.sel]?'Tryk på et andet tal for at rette, eller »Visk ud«.':'Tryk på et tal for at skrive det.'):S.entr[S.sel]?'Tryk »Visk ud« for at slette tallet.':'Tryk på et tal for »måske«. Tryk på samme tal igen, når du er sikker.';
   renderPad();
 }
@@ -159,6 +205,7 @@ const ro=new ResizeObserver(size);ro.observe(cv);
 function applyOpts(){
   document.documentElement.style.setProperty('--font',FONTS[S.font]);
   document.body.classList.toggle('pen-off',S.mode!=='pen');
+  document.body.classList.toggle('jul',!!S.pynt);
   $('#pad').hidden=S.mode!=='tal';
   $('#tPen').hidden=$('#tErase').hidden=S.mode!=='pen';
   $('#tClear').hidden=$('#tHint').hidden=S.mode!=='tal';
@@ -189,7 +236,7 @@ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 $('#tPen').addEventListener('click',()=>{S.tool='pen';applyOpts();save()});
 $('#tErase').addEventListener('click',()=>{S.tool='erase';applyOpts();save()});
 function setErase(on){erasing=on;$('#tClear').classList.toggle('on',on)}
-function wipe(i,n){S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});if(S.entr[i]===n)S.entr[i]=0;else S.notes[i]&=~(1<<n)}
+function wipe(i,n){S.chk=false;S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});if(S.entr[i]===n)S.entr[i]=0;else S.notes[i]&=~(1<<n)}
 $('#tClear').addEventListener('click',()=>{
   if(erasing){setErase(false);draw();return}
   const i=S.sel;if(i<0||S.giv[i]||!(S.entr[i]||S.notes[i]))return;
@@ -223,7 +270,7 @@ const peers=i=>{const r=i/9|0,c=i%9,out=[];for(let j=0;j<81;j++){const a=j/9|0,b
 function place(i,n){  /* sæt et sikkert tal og ryd samme tal af måske-tallene omkring det */
   const u={t:'cell',i,e:S.entr[i],n:S.notes[i],p:[]};
   for(const j of peers(i))if(S.notes[j]>>n&1){u.p.push([j,S.notes[j]]);S.notes[j]&=~(1<<n)}
-  S.entr[i]=n;S.undo.push(u);
+  S.entr[i]=n;S.undo.push(u);S.chk=false;
 }
 $('#pad').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -232,12 +279,16 @@ $('#pad').addEventListener('click',e=>{
   if(!S.maybe){if(S.entr[i]!==n)place(i,n);draw();save();return}  /* enkel: ét tryk er fast, et nyt tal retter */
   if(S.entr[i])return;
   if(S.notes[i]>>n&1)place(i,n);   /* andet tryk: nu er hun sikker */
-  else{S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});S.notes[i]|=1<<n}  /* første tryk: måske */
+  else{S.undo.push({t:'cell',i,e:S.entr[i],n:S.notes[i]});S.notes[i]|=1<<n;S.chk=false}  /* første tryk: måske */
   draw();save();
 });
 
 /* ---------- facit og ny sudoku ---------- */
 $('#bFac').addEventListener('click',()=>{S.fac=!S.fac;applyOpts();draw();save()});
+$('#bChk').addEventListener('click',()=>{
+  S.chk=!S.chk;draw();save();
+  if(S.chk&&!S.giv.some((v,i)=>!v&&S.entr[i]&&S.entr[i]!==S.sol[i]))$('#help').textContent='Alle dine tal passer indtil videre.';
+});
 let armed=null;
 $('#bNew').addEventListener('click',()=>{
   const b=$('#bNew');
@@ -260,11 +311,12 @@ document.querySelectorAll('.chips').forEach(ch=>ch.addEventListener('click',e=>{
 $('#oClose').addEventListener('click',()=>{$('#opt').hidden=true});
 
 /* ---------- start ---------- */
+{const d=new Date();$('#nr').textContent='Nr. '+Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
 $('#dato').textContent=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function start(d){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   const src=d&&d.giv?d:saved;if(src)Object.assign(S,src);
-  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}if(S.maybe==null)S.maybe=0;
+  S.undo=S.undo||[];S.ink=S.ink||[];if(!S.v){S.v=2;S.mode='tal'}if(S.maybe==null)S.maybe=0;if(S.pynt==null)S.pynt=1;if(S.dup==null)S.dup=0;
   applyOpts();
   if(S.giv)showGame();else showChoice();
 }
