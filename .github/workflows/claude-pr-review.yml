@@ -1,0 +1,82 @@
+name: Claude PR Review
+
+on:
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: claude-pr-review-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.event.issue.pull_request != null &&
+      github.event.comment.user.login == 'thomassommer1975-dev' &&
+      contains(github.event.comment.body, '@claude review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
+
+    steps:
+      - name: Select Claude authentication
+        id: auth
+        shell: bash
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "mode=oauth" >> "$GITHUB_OUTPUT"
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "mode=api" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=missing" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail clearly when Claude auth is not configured
+        if: steps.auth.outputs.mode == 'missing'
+        shell: bash
+        run: |
+          echo "::error::Claude review needs either the CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY repository secret."
+          exit 1
+
+      - name: Checkout repository
+        if: steps.auth.outputs.mode != 'missing'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude review with subscription OAuth
+        if: steps.auth.outputs.mode == 'oauth'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          trigger_phrase: "@claude review"
+          additional_permissions: |
+            actions: read
+          claude_args: |
+            --model opus
+            --effort high
+            --max-turns 20
+            --append-system-prompt "Act as an independent read-only pull-request reviewer. Do not modify files, commit, push, merge, deploy, migrate, or change repository state. Review the exact PR diff and relevant repository context, verify claims against source, and report concrete blockers, non-blocking findings, test gaps, and what is not verified."
+
+      - name: Run Claude review with Anthropic API key
+        if: steps.auth.outputs.mode == 'api'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@claude review"
+          additional_permissions: |
+            actions: read
+          claude_args: |
+            --model opus
+            --effort high
+            --max-turns 20
+            --append-system-prompt "Act as an independent read-only pull-request reviewer. Do not modify files, commit, push, merge, deploy, migrate, or change repository state. Review the exact PR diff and relevant repository context, verify claims against source, and report concrete blockers, non-blocking findings, test gaps, and what is not verified."
