@@ -1,3 +1,12 @@
+# Dagens Sudoku
+
+En rolig sudoku i avisstil til en ældre bruger på iPad: store tal, måske-tal der bliver faste ved andet tryk, visk ud ét tal ad gangen, hjælp til ét felt, intet der skifter. Ingen backend; alt gemmes i browseren.
+
+- Siden ligger i `site/` (`index.html` + `_headers` med noindex).
+- Udgives på Netlify med `netlify deploy --prod --dir site`.
+
+---
+
 # Sommer Software Template
 
 Fælles, stack-neutral bootstrap for Thomas Sommers softwareprojekter.
